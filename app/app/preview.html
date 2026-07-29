@@ -1,0 +1,140 @@
+<!--
+    Creator2
+    Preview  Window Document
+ 
+    Author: ManuelPeh
+    File: preview.html
+    @copyright © 2026 By Manuel Pelzer
+    @github https://github.com/ManuelPeh76/Creator2
+    License: MIT
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" /> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Preview</title>
+    
+    <style>
+        html, body { margin: 0; height: 100%; scrollbar-width: none;}
+        iframe { position: fixed; left:0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; margin: 0; }
+        .head { app-region: drag; width: 100%; height: 30px; position: absolute; z-index: 1000; background-color: var(--border); }
+    </style>
+
+    <script id="load-engine" type="module" src="preview-engine.js"></script>
+
+</head>
+<body>
+
+    <iframe id="viewer"></iframe>
+
+    <script type="text/javascript">
+        let frameless = null;
+        let engine = null;
+        let helpers = null;
+
+        window.iframe = document.getElementById("viewer");
+
+        window.debug = false;
+
+        window.__CreatorRuntime__ = {
+            _blobCache_: {},
+            _blobMeta_: new Map(),
+            _basePath_: null,
+            _rootUrl_: null,
+            _siteRoot_: null,
+            _assets_: null,
+            _assetIndex_: null,
+            _processingModules_: new Set(),
+            _html_: null
+        };
+
+        window.__CreatorDebug__ = {
+            requests: [],
+            modules: [],
+            blobs: [],
+            errors: []
+        };
+    </script>
+
+    <script type="module">
+        import { buildAssetIndex, renderDocument } from "./preview-engine.js";
+
+        let __CreatorRuntime__ = window.__CreatorRuntime__;
+
+        window.addEventListener("load", async function() {
+            const api = window.api;
+            if (api) {
+                api.on('preview:load-html', (_, html, assets, basePath, rootUrl, siteRoot) => {
+                    __CreatorRuntime__._assets_ = assets;
+                    __CreatorRuntime__._basePath_ = basePath;
+                    __CreatorRuntime__._rootUrl_ = rootUrl;
+                    __CreatorRuntime__._siteRoot_ = siteRoot;
+                    __CreatorRuntime__._assetIndex_ = buildAssetIndex(__CreatorRuntime__._assets_);
+                    __CreatorRuntime__._html_ = html;
+                    window.__CreatorRuntime__ = __CreatorRuntime__;
+                    renderDocument(html, __CreatorRuntime__._basePath_);
+                });
+                
+                api.on("set-window-title", (_, t) => document.title = t);
+
+                if (await api.config("isFrameless")) {
+                    const head = document.createElement("div");
+                    head.className = "head";
+                    document.body.prepend(head);
+                    window.iframe.style.top = "30px";
+                }
+                const isDev = await api.config("isDev");
+                window.debug = isDev;
+            }
+        });
+    </script>
+    <script type="text/javascript">
+
+        async function createPreview(runtime) {
+            return await getExportHtml(runtime);
+        }
+
+        async function getExportHtml(runtime) {
+            runtime = runtime || structuredClone(window.__CreatorRuntime__);
+            engine = engine || (await (await fetch("export-engine.js")).text()).replace(/\/\*\*[\s\S\n]+?\*\/(\n\n)?/, "");
+            helpers = helpers || (await (await fetch("export-helpers.js")).text()).replace(/\/\*\*[\s\S\n]+?\*\/(\n\n)?/, "");
+
+            for (m of ["_blobMeta_", "_assetIndex_", "_blobCache_", "_processingModules_"]) {
+                if (runtime.hasOwnProperty(m)) delete runtime[m];
+            }
+
+            return `<!DOCTYPE html>\n<html>\n<head>
+    <meta charset="utf-8" /> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${runtime._rootUrl_}</title>
+    <style>
+        html, body { margin: 0; height: 100%; scrollbar-width: none;}
+        iframe { position: fixed; left:0; top: 0; width: 100%; height: 100%; border: 0; }
+    </style>
+</head>
+<body>
+    <iframe id="viewer"></iframe>
+    <script data-creator-runtime>
+        window.iframe = document.getElementById("viewer");
+        window.__CreatorRuntime__ = ${JSON.stringify(runtime, null, 4).replace(/<\/script/gi, "<\\/script")};
+        window.__CreatorRuntime__._blobCache_ = {};
+        window.__CreatorRuntime__._blobMeta_ = new Map();
+        window.__CreatorRuntime__._assetIndex_ = null;
+        window.__CreatorRuntime__._processingModules_ = new Set();
+        window.debug = false;
+        ${helpers}
+        ${engine}
+        window.addEventListener("load", async () => {
+            window.__CreatorRuntime__._assetIndex_ = buildAssetIndex(window.__CreatorRuntime__._assets_);
+            await renderDocument(window.__CreatorRuntime__._html_, window.__CreatorRuntime__._basePath_);
+            rewriteElements(window.iframe.contentDocument, window.__CreatorRuntime__._basePath_);
+        });
+    <\/script>
+</body>
+</html>`;
+        }
+    </script>
+</body>
+</html>

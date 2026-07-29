@@ -1,0 +1,44 @@
+{
+  "name": "electron-ace-project-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Electron-basierter Projekt-Editor mit Ace, Website-Import, Vorschau und Export",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "cross-env NODE_ENV=development electron . --trace-warnings",
+    "dev": "electronmon .",
+    "build": "electron-packager . creator --platform win32 --arch x64 --out dist/",
+    "setup": "electron-installer-windows --src dist/creator-win32-x64/ --dest dist/installers/",
+    "alter": "node scripts/alter-projects.js",
+    "convert": "node scripts/convert-projects.js --in ./legacy-projects --out ./projects"
+  },
+  "build": {
+    "appId": "com.example.electronaceprojecteditor",
+    "files": [
+      "app/**/*",
+      "projects/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build"
+    }
+  },
+  "dependencies": {
+    "ace-builds": "^1.34.2",
+    "clean-css": "^5.3.3",
+    "cross-env": "^10.1.0",
+    "html-minifier-terser": "^7.2.0",
+    "js-beautify": "^1.15.1",
+    "jszip": "^3.10.1",
+    "puppeteer": "^24.38.0",
+    "strip-comments": "^2.0.1",
+    "terser": "^5.46.0"
+  },
+  "devDependencies": {
+    "electron": "^37.2.3",
+    "electron-installer-windows": "^3.0.0",
+    "electron-packager": "^17.1.2",
+    "electronmon": "^2.0.3"
+  }
+}

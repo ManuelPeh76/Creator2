@@ -1,0 +1,131 @@
+<!--
+    Creator2
+    Main App Document
+ 
+    Author: ManuelPeh
+    File: index.html
+    @copyright © 2026 By Manuel Pelzer
+    @github https://github.com/ManuelPeh76/Creator2
+    License: MIT
+-->
+<!doctype html>
+<html lang="de">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title data-i18n="projectEditor"></title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+
+    <body>
+        <div id="page-head"></div>
+        <div id="main" class="content-outer">
+            <div id="topbar">
+                <div>
+                    <fieldset class="group language">
+                        <legend data-i18n="language"></legend>
+                        <div id="select-i18n" class="select-i18n"></div>
+                    </fieldset>
+                    <fieldset class="group export">
+                        <legend data-i18n="export"></legend>
+                        <button class="btn-topbar" id="btn-export-json" data-i18n="exportJson"></button>
+                        <button class="btn-topbar" id="btn-export-html" data-i18n="exportHtml"></button>
+                        <button class="btn-topbar" id="btn-export-zip" data-i18n="exportZip"></button>
+                    </fieldset>
+                    <fieldset class="group import">
+                        <legend data-i18n="import"></legend>
+                        <button class="btn-topbar" id="btn-open-files" data-i18n="file_s"></button>
+                        <button class="btn-topbar" id="btn-open-folder" data-i18n="folder"></button>
+                        <button class="btn-topbar" id="btn-load-website" data-i18n="website"></button>
+                    </fieldset>
+                </div>
+                <div>
+                    <fieldset class="group project">
+                        <legend data-i18n="project"></legend>
+                        <button class="btn-topbar" id="btn-new-project" data-i18n="new"></button>
+                        <div id="select-project-div"></div>
+                        <!--<input type="text" id="project-name" placeholder="Awesome Project" />-->
+                        <div id="dot-parent"><span title-i18n="titleStatusDot" id="projectStatusDot" class="dot"></span></div>
+                        <button class="btn-topbar" id="btn-delete-project" data-i18n="delete"></button>
+                        <button class="btn-topbar" id="render" title-i18n="titleRender" data-i18n="render"></button>
+                    </fieldset>
+                    <fieldset class="group project-files">
+                        <legend data-i18n="projectFiles"></legend>
+                        <button class="btn-topbar" id="btn-new-file" data-i18n="newProjectFile"></button>
+                           <div id="select-file-div"></div>
+                           <button class="btn-topbar" id="btn-delete-file" data-i18n="deleteProjectFile"></button>
+                       </span>
+                    </fieldset>
+                </div>
+                <div>
+                    <fieldset class="group editor-related">
+                        <legend data-i18n="editorRelated"></legend>
+                        <fieldset class="group">
+                            <legend data-i18n="mode"></legend>
+                            <div id="ace-mode" title-i18n="titleSelectAceMode"></div>
+                        </fieldset>
+                        <fieldset class="group">
+                            <legend data-i18n="theme"></legend>
+                            <div id="ace-theme" title-i18n="titleSelectAceTheme"></div>
+                        </fieldset>
+                        <fieldset class="group">
+                            <legend data-i18n="editorSelect"></legend>
+                            <div id="ace-options"></div>
+                        </fieldset>
+                        <fieldset class="group">
+                            <legend data-i18n="chkAuto"></legend>
+                            <input type="checkbox" id="chk-auto" title-i18n="titleChkAuto" checked />
+                        </fieldset>
+                        <fieldset class="group">
+                            <legend data-i18n="autoComplete"></legend>
+                            <input type="checkbox" id="auto-complete" title-i18n="titleAutoComplete" checked />
+                        </fieldset>
+                        <fieldset class="group">
+                            <legend data-i18n="autoIndent"></legend>  
+                            <input type="checkbox" id="auto-indent" title-i18n="titleAutoIndent" checked />  
+                        </fieldset>
+                    </fieldset>
+                </div>
+            </div>
+            <div id="toolbar" class="toolbar ace-style ace_dark ace_gutter">
+                <button id="btn-minify" class="toolbar-btn" data-i18n="minify"></button>
+                <button id="btn-beautify" class="toolbar-btn" data-i18n="beautify"></button>
+                <button id="btn-strip-comments" class="toolbar-btn" data-i18n="removeComments"></button>
+                <button id="btn-undo" class="toolbar-btn" data-i18n="undo"></button>
+                <button id="btn-redo" class="toolbar-btn" data-i18n="redo"></button>
+                <button id="btn-fold" class="toolbar-btn" data-i18n="fold"></button>
+                <button id="btn-unfold" class="toolbar-btn" data-i18n="unfold"></button>
+            </div>
+            <div id="editor" class="editor"></div>
+            <div id="status">
+                <div id="inner-status" class="ace-style ace_dark ace_gutter">
+                    <div id="inner-status-left" class="inner-status-left"></div>
+                    <div class="inner-status-right">
+                        <span id="info-file-size"></span>
+                        <span id="info-project-size"></span>
+                        <span id="info-projects-size" title-i18n="titleOverview"></span>
+                    </div>
+                </div>
+            </div>
+            <div id="info" class="info">
+                <span>
+                    <span id="info-created"></span>, 
+                    <span id="info-edited"></span>
+                </span>
+                <span id="info-devtools">
+                    <button id="toggle-chat"> Chat </button>
+                    <span data-i18n="devTools"></span>
+                    <button id="toggle-dev-tools" data-i18n="toggleDevTools"></button>
+                    <button id="toggle-preview-dev-tools" data-i18n="togglePreviewDevTools"></button>
+                </span>
+            </div>
+        </div>
+        <div id="process-info" class="hidden invisible"></div>
+        <div class="backdrop hidden"></div>
+        <iframe id="ai-chat" class="hidden" style="position:fixed;left:0;bottom:0;width:100%;height:50%"></iframe>
+        <script src="../node_modules/ace-builds/src-min-noconflict/ace.js"></script>
+        <script src="../node_modules/ace-builds/src-min-noconflict/ext-language_tools.js"></script>
+        <script type="module" src="renderer.js"></script>
+    </body>
+</html>
